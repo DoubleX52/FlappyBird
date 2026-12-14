@@ -1,4 +1,3 @@
-
 from pygame import *
 from settings import *
 from random import randint
@@ -6,7 +5,7 @@ from random import randint
 import sounddevice as sd
 import numpy as np
 
-# Налаштування мікрофона
+
 sr = 16000
 block = 256
 mic_level = 0.0
@@ -21,7 +20,7 @@ def audio_cb(indata, frames, time, status):
     mic_level = 0.85 * mic_level + 0.15 * rms
 
 
-THRESH = 0.003 #!!! тут змінювати значення для мікрофона
+THRESH = 0.003 
 voice_cooldown = 0
 
 init()
@@ -70,21 +69,21 @@ with sd.InputStream(
             if e.type == QUIT:
                 quit()
         if not lose:
-            # Голосове керування
+            
             if voice_cooldown > 0:
                 voice_cooldown -= 1
 
             if mic_level > THRESH and voice_cooldown == 0:
                 velocity_y = -JUMP_SPEED
-                voice_cooldown = 12 #!!! Тут змінювати ривки вгору для пташки
-            # Керування клавіатурою
+                voice_cooldown = 12 
+            
             keys = key.get_pressed()
             if keys[K_SPACE]:
                 velocity_y = -JUMP_SPEED
-            # Гравітація
+            
             velocity_y += GRAVITY
             player_rect.y += velocity_y
-            # Рух труб та перевірка зіткнень
+            
             for pipe in pipes:
                 pipe.x -= PIPE_SPEED
 
@@ -92,14 +91,14 @@ with sd.InputStream(
                     lose = True
                     velocity_y = 0
                     break
-            # Видалення труб за межами екрана
+            
             for pipe in pipes[:]:
                 if pipe.right < 0:
                     pipes.remove(pipe)
-            # Генерація нових труб
+            
             if len(pipes) < 8:
                 pipes.extend(generate_pipes(150))
-            # Перевірка меж екрана
+            
             if player_rect.bottom >= WINDOW_HEIGHT:
                 lose = True
                 velocity_y = 0
@@ -108,16 +107,16 @@ with sd.InputStream(
                 velocity_y = 0
 
         else:
-            # Падіння після програшу
+            
             velocity_y += GRAVITY
             player_rect.y += velocity_y
 
-            # Не дозволяємо гравцю впасти за межі екрана
+            
             if player_rect.bottom >= WINDOW_HEIGHT:
                 player_rect.bottom = WINDOW_HEIGHT
                 velocity_y = 0
 
-        # Малювання
+        
         screen.fill(BACKGROUND_COLOR)
         draw.rect(screen, PLAYER_COLOR, player_rect)
         for pipe in pipes:
